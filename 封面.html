@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Set Passwords</title>
+    <style>
+      /* 其他样式保持不变... */
+
+      /* 新增：隐藏音频播放器控件 */
+      #bgMusic {
+        display: none;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        /* 和你截图里的蓝色背景保持一致 */
+        background-color: #000001;
+        /* 弹性布局实现全屏居中 */
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px 0;
+        overflow-x: hidden;
+        position: relative;
+      }
+      .top-image {
+        position: fixed; /* 基于body固定定位，可任意调整位置 */
+        width: 190px; /* 可自行调整大小 */
+        height: auto;
+        user-select: none;
+        -webkit-user-drag: none;
+        /* 发光效果 + 呼吸动画 */
+        filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8))
+          drop-shadow(0 0 15px rgba(0, 102, 255, 0.6));
+        animation: glowBreathe 2s infinite ease-in-out alternate;
+        z-index: 5; /* 最上层 */
+      }
+
+      /* 单独控制每个图片的位置（可任意修改top/left/right/bottom） */
+      .top-image-1 {
+        top: -75px; /* 距离顶部20px */
+        left: 30px; /* 距离左侧50px */
+        transform: rotate(-30deg);
+      }
+      .top-image-2 {
+        top: 450px; /* 距离顶部40px */
+        right: 25px; /* 水平居中（配合transform） */
+        transform: rotate(50deg);
+        width: 110px;
+      }
+      .top-image-3 {
+        top: 140px; /* 距离顶部20px */
+        right: 1120px; /* 距离右侧50px */
+      }
+
+      /* 发光呼吸动画 */
+      @keyframes glowBreathe {
+        0% {
+          filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8))
+            drop-shadow(0 0 15px rgba(0, 102, 255, 0.6));
+        }
+        100% {
+          filter: drop-shadow(0 0 12px rgba(255, 255, 255, 1))
+            drop-shadow(0 0 20px rgba(0, 102, 255, 0.9));
+        }
+      }
+
+      /* 铁链背景层：在最下方，全屏铺满 */
+      .chain-bg {
+        position: fixed;
+        inset: 0;
+        /* 替换成你的铁链图片文件名 */
+        background-image: url("tl.png");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
+        z-index: 1;
+        /* 铁链透明度，0-1，越低越暗，突出字母 */
+        opacity: 0.75;
+      }
+      /* 字母容器：在铁链上层 */
+      .alphabet-wrapper {
+        width: 90%;
+        max-width: 1200px;
+        position: relative;
+        z-index: 2;
+      }
+      /* ========== 新增：文本框图片样式 ========== */
+      .text-bubble {
+        position: absolute;
+        /* 位置微调：bottom控制上下，right控制左右 */
+        top: -140px;
+        right: -130px;
+        width: 220px;
+        height: auto;
+        z-index: 3;
+        user-select: none;
+        -webkit-user-drag: none;
+        /* 入场初始状态 */
+        opacity: 0;
+        transform: scale(0.7);
+        transform-origin: right bottom;
+        /* 弹出动画 */
+        animation: bubbleShow 0.6s ease-out forwards;
+        animation-delay: 0.5s; /* 延迟0.5秒再出现 */
+      }
+
+      /* 文本框弹出动画 */
+      @keyframes bubbleShow {
+        0% {
+          opacity: 0;
+          transform: scale(0.7);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* 每一行居中排列 */
+      .letter-row {
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        margin-bottom: 30px;
+      }
+
+      /* 字母图片统一样式 */
+      .letter-img {
+        width: 70px;
+        height: auto;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-drag: none;
+
+        /* 轻微投影，让字母浮在铁链上更有层次 */
+        filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, 0.7));
+        transition: filter 0.2s ease;
+      }
+
+      /* 悬浮时提亮 */
+      .letter-img:hover {
+        filter: drop-shadow(2px 4px 8px rgba(0, 0, 0, 0.9)) brightness(1.1);
+        animation: shake 0.28s infinite ease-in-out;
+      }
+
+      /* 晃动动画 */
+      @keyframes shake {
+        0% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        25% {
+          transform: translate(-2px, 1px) rotate(-1deg);
+        }
+        50% {
+          transform: translate(2px, -1px) rotate(1deg);
+        }
+        75% {
+          transform: translate(-1px, 2px) rotate(-0.5deg);
+        }
+        100% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+      }
+
+      /* 进度条样式 */
+      .progress-container {
+        position: fixed;
+        bottom: 10px; /* 中下方位置 */
+        left: 600px;
+        width: 20%;
+        max-width: 700px;
+        z-index: 4;
+      }
+      .progress-bar {
+        height: 25px;
+        border: 2px solid #68676f;
+        background-color: #5e5b5b;
+        overflow: hidden;
+        position: relative;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background-color: #d00d0d;
+        transition: width 0.5s ease; /* 进度条动画 */
+      }
+      .progress-percent {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 16px;
+        font-weight: bold;
+        color: #ffffff;
+      }
+
+      /* 鼠标悬浮触发晃动 */
+      .letter-img:hover {
+        animation: shake 0.28s infinite ease-in-out;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ========== 顶部图片（每个图片单独控制位置） ========== -->
+    <!-- 修改src为你的图片路径，调整.top-image-1/.top-image-2/.top-image-3的top/left/right即可任意定位 -->
+    <img class="top-image top-image-1" src="背景素材1.png" alt="顶部图片1" />
+    <img class="top-image top-image-2" src="背景素材2.png" alt="顶部图片2" />
+    <img class="top-image top-image-3" src="背景素材3.png" alt="顶部图片3" />
+    <!-- 铁链背景层（最下层） -->
+    <div class="chain-bg"></div>
+    <!-- 字母内容层（上层） -->
+    <div class="alphabet-wrapper">
+      <!-- 新增：文本框图片 -->
+      <img class="text-bubble" src="文本框.png" alt="文本框" />
+      <!-- 第一行 A-G -->
+      <div class="letter-row">
+        <img class="letter-img" src="1_0000_A.png" alt="A" />
+        <img class="letter-img" src="1_0001_B.png" alt="B" />
+        <img class="letter-img" src="1_0002_C.png" alt="C" />
+        <img class="letter-img" src="1_0003_D.png" alt="D" />
+        <img class="letter-img" src="1_0004_E.png" alt="E" />
+        <img class="letter-img" src="1_0005_F.png" alt="F" />
+        <img class="letter-img" src="1_0006_G.png" alt="G" />
+      </div>
+
+      <!-- 第二行 H-N -->
+      <div class="letter-row">
+        <img class="letter-img" src="1_0007_H.png" alt="H" />
+        <img class="letter-img" src="1_0008_I.png" alt="I" />
+        <img class="letter-img" src="1_0009_J.png" alt="J" />
+        <img class="letter-img" src="1_0010_K.png" alt="K" />
+        <img class="letter-img" src="1_0011_L.png" alt="L" />
+        <img class="letter-img" src="1_0012_M.png" alt="M" />
+        <img class="letter-img" src="1_0013_N.png" alt="N" />
+      </div>
+
+      <!-- 第三行 O-U -->
+      <div class="letter-row">
+        <img class="letter-img" src="1_0014_O.png" alt="O" />
+        <img class="letter-img" src="1_0015_P.png" alt="P" />
+        <img class="letter-img" src="1_0016_Q.png" alt="Q" />
+        <img class="letter-img" src="1_0017_R.png" alt="R" />
+        <img class="letter-img" src="1_0018_S.png" alt="S" />
+        <img class="letter-img" src="1_0019_T.png" alt="T" />
+        <img class="letter-img" src="1_0020_U.png" alt="U" />
+      </div>
+
+      <!-- 第四行 V-Z -->
+      <div class="letter-row">
+        <img class="letter-img" src="1_0021_V.png" alt="V" />
+        <img class="letter-img" src="1_0022_W.png" alt="W" />
+        <img class="letter-img" src="1_0023_X.png" alt="X" />
+        <img class="letter-img" src="1_0024_Y.png" alt="Y" />
+        <img class="letter-img" src="1_0025_Z.png" alt="Z" />
+      </div>
+      <!-- 进度条容器 -->
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div class="progress-fill"></div>
+          <span class="progress-percent">0%</span>
+        </div>
+      </div>
+
+      <!-- 优化后的循环背景音乐 -->
+      <audio id="bgMusic" loop preload="auto">
+        <source src="背景音.mp3" type="audio/mpeg" />
+      </audio>
+    </div>
+    <script>
+      // ========== 循环背景音乐逻辑 ==========
+      const bgMusic = document.getElementById("bgMusic");
+      let bgmStarted = false;
+      bgMusic.volume = 0.2;
+
+      document.addEventListener("click", () => {
+        if (!bgmStarted) {
+          bgMusic.play().catch((err) => {
+            console.log("背景音乐播放失败，请检查文件名和路径：", err);
+          });
+          bgmStarted = true;
+        }
+      });
+
+      // 其他JavaScript逻辑保持不变...
+      // ========== 进度条元素获取 ==========
+      const progressFill = document.querySelector(".progress-fill");
+      const progressPercent = document.querySelector(".progress-percent");
+      // 进度对应值（P→25%，L→50%，A→75%，Y→100%）
+      const progressSteps = [25, 50, 75, 100];
+
+      // ========== 键盘敲击音效 ==========
+      const keySound = new Audio("7月6日.mp3");
+      keySound.volume = 0.7;
+
+      const allLetters = document.querySelectorAll(".letter-img");
+      // 正确点击顺序
+      const correctSequence = ["P", "L", "A", "Y"];
+      // 当前点击到第几个正确字母
+      let currentStep = 0;
+
+      // 给每个字母绑定点击事件
+      allLetters.forEach((img) => {
+        img.addEventListener("click", () => {
+          // 点击播放音效
+          keySound.currentTime = 0;
+          keySound.play().catch((err) => {
+            console.log("音效播放失败，请检查音频文件路径：", err);
+          });
+
+          const letter = img.alt;
+          // 验证是否是当前需要点击的字母
+          if (letter !== correctSequence[currentStep]) {
+            // 点错了，重置进度
+            currentStep = 0;
+            progressFill.style.width = "0%";
+            progressPercent.textContent = "0%";
+            return;
+          }
+
+          // 点击正确，更新进度
+          progressFill.style.width = `${progressSteps[currentStep]}%`;
+          progressPercent.textContent = `${progressSteps[currentStep]}%`;
+          currentStep++;
+
+          // 完成所有字母，跳转页面
+          if (currentStep === correctSequence.length) {
+            setTimeout(() => {
+              window.open("play.html", "_blank");
+              // 跳转后重置进度
+              currentStep = 0;
+              progressFill.style.width = "0%";
+              progressPercent.textContent = "0%";
+            }, 500); // 延迟0.5秒，让进度条动画完成
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
